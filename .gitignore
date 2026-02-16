@@ -21,3 +21,17 @@ __pycache__/
 # その他
 .DS_Store
 *.log
+documents_for_label.csv
+.env
+.bashrc
+
+elyza-70b-env/
+rakuten-env/
+RakutenAI-2.0-8x7B-instruct/
+node_modules/
+
+ragdb.dump
+ldst_logs/
+used_chunks/
+
+*.png
