@@ -1,13 +1,12 @@
 from flask import Flask, request, jsonify
 from embedding_utils import PlamoEmbedder
-from db_utils import search_similar, get_chunks_by_metadata_id
-from gpt_state_generator import GPTStateLLM
+from db_utils import search_similar, get_metadata_by_pdf_name
+from gpt_state_generator_oss import GPTStateLLM
 from ldst_state_tracker import LDSTStateTracker
 from prompter import Prompter
-from response_generator import GPTResponder
+from response_generator_oss import GPTResponder
 from difficulty_checker import estimate_difficulty_verbose
 from similarity_utils import cosine_similarity
-from comprehension_utils import estimate_comprehension
 import os
 import re
 import psycopg2
@@ -16,14 +15,15 @@ app = Flask(__name__)
 
 # 初期化
 embedder = PlamoEmbedder()
-responder = GPTResponder(model_name="gpt-4")
-llm = GPTStateLLM(model_name="gpt-4", max_tokens=256)
+LLM_MODEL = os.getenv("RAG_LLM_MODEL", "gpt-oss:20b")
+responder = GPTResponder(model_name=LLM_MODEL)
+llm = GPTStateLLM(model_name=LLM_MODEL, max_tokens=256)
 state_tracker = LDSTStateTracker(llm)
 prompter = Prompter("ldst_custom")
 
 SIMILARITY_THRESHOLD = 0.6
 MAX_RESULTS = 3
-PGVECTOR_CONNECTION_STRING = "postgresql://postgres:uytrewq@localhost:5432/ragdb"
+PGVECTOR_CONNECTION_STRING = "postgresql://postgres:<DB_PASSWORD>@localhost:5432/ragdb"
 
 def estimate_sentence_difficulty(text: str, embedder, top_k: int = 5) -> float:
     vec = embedder.encode(text)
@@ -91,25 +91,19 @@ def query():
     # 最後のassistant応答（履歴の後方から探す）
     last_response = ""
     for turn in reversed(history):
-        if turn["role"] == "assistant":
-            last_response = turn["content"]
+        if turn.get("role") == "assistant":
+            last_response = turn.get("content", "")
             break
 
     # 理解度推定
     difficulty_score = estimate_difficulty_verbose(user_input)
     sentence_difficulty = estimate_sentence_difficulty(user_input, embedder)
-    sim_to_last = cosine_similarity(user_input, last_response)
-
-    # 理解度分類プロンプト
-    difficulty_info = (
-        f"語彙難易度スコア: {difficulty_score:.2f}\n"
-        f"文章難易度スコア: {sentence_difficulty:.2f}\n"
-    )
-    
-    # 理解度推定
-    difficulty_score = estimate_difficulty_verbose(user_input)
-    sentence_difficulty = estimate_sentence_difficulty(user_input, embedder)
-    sim_to_last = cosine_similarity(user_input, last_response)
+    if last_response:
+        sim_to_last = cosine_similarity(user_input, last_response)
+        print(f"[前回応答との類似度] {sim_to_last:.3f}")
+    else:
+        sim_to_last = 0.0
+        print("[前回応答との類似度] ---（初回）")
 
     # 理解度分類（ルールベース）
     if difficulty_score < 2.0 and sentence_difficulty < 2.0:
@@ -118,10 +112,6 @@ def query():
         comprehension_level = "高"
     else:
         comprehension_level = "中"
-
-    # ログ出力（サーバ側）
-    print(f"[難易度評価] 語彙スコア: {difficulty_score:.2f} / 文章スコア: {sentence_difficulty:.2f} → 理解度: {comprehension_level}")
-
 
     print(f"[難易度評価] 語彙スコア: {difficulty_score:.2f} / 文章スコア: {sentence_difficulty:.2f} → 理解度: {comprehension_level}")
 
@@ -141,20 +131,26 @@ def query():
         response = responder.generate(context, clarified_query)
     else:
         top_chunks = [c for c, _, _ in results]
-        meta_id = results[0][2]["metadata_id"]
-        related_chunks = [c for c in get_chunks_by_metadata_id(meta_id) if c not in top_chunks]
-        context_chunks = top_chunks + related_chunks[:5]
-        context = "\n".join(context_chunks)
+        context = "\n".join(top_chunks)
         context += f"\n\n【ユーザー状態】\n{state_summary}"
         context += f"\n\n【応答スタイル指示】\n{style_instruction}"
-        meta_info = "\n".join([f"{k}: {v}" for k, v in results[0][2].items()])
+
+        source = results[0][2]
+        if isinstance(source, dict):
+            meta_info = "\n".join([f"{k}: {v}" for k, v in source.items()])
+        else:
+            metadata = get_metadata_by_pdf_name(source)
+            meta_info = "\n".join([f"{k}: {v}" for k, v in metadata.items()])
+
         response = responder.generate(context, clarified_query, meta_info)
 
     return jsonify({
         "clarified_query": clarified_query,
         "comprehension": comprehension_level,
         "state_summary": state_summary,
-        "response": response
+        "response": response,
+        "state": state_summary,
+        "output": response
     })
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=3100)
+    app.run(host="0.0.0.0", port=int(os.getenv("RAG_API_PORT", "3100")))
