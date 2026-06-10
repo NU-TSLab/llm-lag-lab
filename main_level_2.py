@@ -1,4 +1,4 @@
-# ▶️ main_level.py
+# ▶️ main_level.py 最新2/24
 # - ragdb_hier を使った階層型RAG版（domain / level 付き）
 # - 理解度推定ロジックは main_query2.py とほぼ同じ
 
@@ -7,7 +7,6 @@ from ldst_state_tracker import LDSTStateTracker
 from prompter import Prompter
 from gpt_state_generator_oss import GPTStateLLM
 from response_generator_oss import GPTResponder
-from comprehension_utils import estimate_comprehension  # 使っていれば
 from specialized_utils import (
     extract_named_entities,
     get_specialized_difficulty_for_terms,
@@ -25,13 +24,15 @@ import torch.nn.functional as F
 import time
 
 from dotenv import load_dotenv
-load_dotenv()
+from pathlib import Path
+
+load_dotenv(Path(__file__).parent / ".env")
 
 
 # 難易度系はこれまで通り ragdb を使用
-PGVECTOR_CONNECTION_STRING = "postgresql://postgres:uytrewq@localhost:5432/ragdb"
+PGVECTOR_CONNECTION_STRING = "postgresql://postgres:<DB_PASSWORD>@localhost:5432/ragdb"
 # 階層RAGは ragdb_hier を使用
-HIER_RAG_CONNECTION_STRING = "postgresql://postgres:uytrewq@localhost:5432/ragdb_hier"
+HIER_RAG_CONNECTION_STRING = "postgresql://postgres:<DB_PASSWORD>@localhost:5432/ragdb_hier"
 
 SIMILARITY_THRESHOLD = 0.6
 MAX_RESULTS = 3          # 上位何件を「RAG上位チャンク」として扱うか
@@ -47,7 +48,7 @@ def estimate_comprehension_single_turn_llm(
     specialized_vocab_difficulty: int,
 ) -> str:
     """
-    入力文単体（履歴なし）で理解度を LLM に推定させる。
+    入力文単体（履歴なし）で理解度を LLM のみに推定させる。
     出力は必ず「理解度: 低/中/高」の1行に揃える。
     """
     prompt = (
@@ -236,6 +237,7 @@ def get_chunks_by_metadata_id_hier(metadata_id: int):
 
 
 def main():
+    print("BASE_URL =", os.getenv("LOCAL_LLM_BASE_URL"))
     embedder = PlamoEmbedder()
 
     responder = GPTResponder(
@@ -340,7 +342,7 @@ def main():
         )
         print(f"GPTのみ: {comprehension_level}")
 
-        match = re.search(r"理解度\s*[:：]?\s*(低|中|高)", difficulty_classification)
+        match = re.search(r"理解度\s*[:]?\s*(低|中|高)", difficulty_classification)
         if match:
             comprehension_level = match.group(1)
         else:
