@@ -6,7 +6,7 @@ import torch
 from transformers import AutoTokenizer, AutoModel
 
 class PlamoEmbedder:
-    def __init__(self, device="cuda"):
+    def __init__(self, device="cpu"):
         self.tokenizer = AutoTokenizer.from_pretrained("pfnet/plamo-embedding-1b", trust_remote_code=True)
         self.model = AutoModel.from_pretrained("pfnet/plamo-embedding-1b", trust_remote_code=True).to(device)
 

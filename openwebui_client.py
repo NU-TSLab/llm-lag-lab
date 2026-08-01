@@ -20,15 +20,16 @@ class OpenWebUIClient:
 
 
         print(f"[LLM] POST {self.base_url}/chat/completions")
+        print(f"[LLM] POST {self.base_url}")
 
-    def chat_completion(
-        
+    def _call(
         self,
         model: str,
         messages: list[dict],
-        max_tokens: int = 512,
-        temperature: float = 0.4,
-    ) -> str:
+        max_tokens: int,
+        temperature: float,
+        reasoning_effort: str,
+    ) -> dict:
         url = f"{self.base_url}/chat/completions"
         headers = {"Content-Type": "application/json"}
         if self.api_key:
@@ -39,8 +40,8 @@ class OpenWebUIClient:
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
+            "reasoning_effort": reasoning_effort,  # gpt-oss系のCoTを短く抑える
             "stream": False,   # ★ 念のため明示
-            
         }
 
         t0 = time.perf_counter()
@@ -57,30 +58,53 @@ class OpenWebUIClient:
             print("===========================\n")
 
         resp.raise_for_status()
-        resp.raise_for_status()
         data = resp.json()
+        if data is None:
+            raise RuntimeError("LLM API returned null response")
 
         # OpenAI互換のエラー
         if "error" in data:
             raise RuntimeError(f"LLM API error: {data['error']}")
 
-        # choices[0] を取り出す
+        return data
+
+    def chat_completion(
+        self,
+        model: str,
+        messages: list[dict],
+        max_tokens: int = 512,
+        temperature: float = 0.4,
+        reasoning_effort: str = "low",
+    ) -> str:
+        data = self._call(model, messages, max_tokens, temperature, reasoning_effort)
         choice0 = (data.get("choices") or [{}])[0]
         msg = choice0.get("message") or {}
+        finish_reason = choice0.get("finish_reason")
 
-        # ★ まず content、ダメなら reasoning_content を拾う
+        # 最終回答(content)のみを採用する。reasoning_content(CoT)は
+        # ユーザー向け出力に絶対に混ぜない。
         content = msg.get("content")
-        if not isinstance(content, str) or not content.strip():
-            content = msg.get("reasoning_content")
+        if not isinstance(content, str):
+            content = None
 
-        # それでもダメなら保険（環境差対策）
-        if not isinstance(content, str) or not content.strip():
-            content = choice0.get("text") or (choice0.get("delta") or {}).get("content")
+        if content and content.strip():
+            return content.strip()
 
-        if not isinstance(content, str) or not content.strip():
-            print("⚠️ LLM returned empty content. fallback to empty string.")
-            # デバッグしたい時だけ↓を有効に
-            # print("RAW RESPONSE:", data)
-            return ""
+        # contentが空 = 多くの場合reasoningでmax_tokensを使い切って
+        # 最終回答まで到達できなかったケース。reasoning_contentを
+        # そのまま流用せず、トークン予算を増やして1回だけ再試行する。
+        if finish_reason == "length" or not content:
+            print(
+                f"⚠️ LLM content is empty (finish_reason={finish_reason}). "
+                f"Retrying once with larger max_tokens and minimal reasoning."
+            )
+            retry_max_tokens = max(max_tokens * 2, max_tokens + 512)
+            data = self._call(model, messages, retry_max_tokens, temperature, "low")
+            choice0 = (data.get("choices") or [{}])[0]
+            msg = choice0.get("message") or {}
+            content = msg.get("content")
+            if isinstance(content, str) and content.strip():
+                return content.strip()
 
-        return content.strip()
+        print("⚠️ LLM returned empty content after retry. Returning empty string.")
+        return ""
