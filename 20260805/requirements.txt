@@ -1,0 +1,5 @@
+numpy>=1.26,<3
+psycopg2-binary>=2.9,<3
+torch>=2.6,<3
+transformers>=4.51,<5
+scikit-learn>=1.6,<2
