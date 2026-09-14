@@ -1,0 +1,107 @@
+spec_version: "0.1-review"
+status: "review_required"
+domain: "perovskite_solar_cells"
+
+human_target:
+  unit: "participant_six_answers"
+  source: "score.csv"
+  labels:
+    low:  {max_score: 32}
+    mid:  {min_score: 33, max_score: 55}
+    high: {min_score: 56}
+  existing_20_role: "development_only"
+
+synthetic_target:
+  labels: [low, mid, high]
+  meaning: "answer-content rubric; not a human test-score measurement"
+  unit: "synthetic_learner_six_answers"
+
+pilot:
+  learners_per_level: 5
+  questions_per_learner: 6
+  counterfactual_audio_per_text: 4
+  minimum_synthetic_voices: 6
+  expected_texts: 90
+  maximum_audio: 360
+
+style:
+  independent_from_knowledge: true
+  separate_seed_stream: true
+  speech_rate: [slow, normal, fast]
+  pause_frequency: [low, medium, high]
+  pause_duration: [short, medium, long]
+  confidence_style: [low, neutral, high]
+  hesitation: [low, medium, high]
+  filler_frequency: [low, medium, high]
+  pitch_variation: [low, medium, high]
+  energy_variation: [low, medium, high]
+  emotion_primary: [neutral]
+  balance_target:
+    max_abs_spearman: 0.10
+    max_cramers_v: 0.10
+    stop_warning_at: 0.20
+
+counterfactual:
+  same_text_different_audio: true
+  same_style_different_knowledge: true
+  conflict_conditions: true
+  primary_styles:
+    - {speech_rate: fast, confidence_style: high, pause_frequency: low}
+    - {speech_rate: fast, confidence_style: low,  pause_frequency: high}
+    - {speech_rate: slow, confidence_style: high, pause_frequency: low}
+    - {speech_rate: slow, confidence_style: low,  pause_frequency: high}
+
+quality:
+  judge_target_exact_match: true
+  min_judge_confidence: 0.80
+  max_cer: 0.15
+  require_critical_term_preservation: true
+  max_regeneration_attempts: 3
+  human_audit_fraction: 0.20
+  audit_all_borderline_and_rejected: true
+
+training:
+  synthetic_ratio_candidates: [0.0, 0.10, 0.25, 0.50, 1.0, 2.0]
+  ratio_unit: "synthetic_learner_group"
+  primary_classifier: "robust_scaler_balanced_multinomial_logistic"
+  primary_audio_features:
+    - response_onset_latency_seconds
+    - internal_pause_over_0_5_per_minute
+    - internal_speech_ratio
+    - continuous_speech_mean_seconds
+  secondary_audio_without_approximate_latency: true
+
+evaluation:
+  development: "nested_leave_one_participant_out"
+  primary_final_test: "real_only_unseen_participants_original_audio"
+  primary_metrics: [macro_f1, accuracy, mid_recall]
+  secondary_metrics:
+    - balanced_accuracy
+    - weighted_f1
+    - classwise_precision_recall_f1
+    - ordinal_mae
+    - quadratic_weighted_kappa
+    - spearman
+    - counterfactual_flip_rate
+  success_requires:
+    - "macro_f1_above_real_only"
+    - "accuracy_above_real_only"
+    - "mid_recall_not_worse"
+
+privacy:
+  external_upload_default: false
+  clone_real_participant_voice: false
+  store_api_keys: false
+  mark_every_synthetic_sample: true
+
+unresolved:
+  authoritative_question_spec:
+    draft_path: "question_spec_q1_q6.md"
+    status: "review_required_for_q2_q3_and_rubrics"
+  future_score_boundary_policy: null
+  synthetic_three_level_label_policy_approved: null
+  external_api_allowed: null
+  approved_tts_backend: null
+  human_reviewers: null
+  external_real_test_available: null
+  primary_objective_priority: null
