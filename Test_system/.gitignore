@@ -1,0 +1,5 @@
+# 実験データ・秘密情報・ログはリポジトリに含めない
+instance/
+logs/
+exports/
+__pycache__/
