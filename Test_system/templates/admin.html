@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>実験管理</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="new-btn" id="btn-new" title="参加者を追加">新</button>
+        <form method="post" action="{{ url_for('admin_logout') }}"><button class="small" type="submit">ログアウト</button></form>
+      </div>
+      <div class="toolbar small">
+        <button id="sel-all" class="small">全選択</button>
+        <button id="sel-none" class="small">解除</button>
+      </div>
+      <button id="act-analysis" class="primary" style="align-self:stretch">分析（グラフ・表）</button>
+      <button id="act-rag" style="align-self:stretch">RAG 評価（検索）</button>
+      <a href="{{ url_for('a_export_zip') }}" id="dl-all" style="align-self:stretch"><button style="width:100%">全データをダウンロード（ZIP）</button></a>
+      <div class="section-label">選択した参加者</div>
+      <div class="toolbar">
+        <button id="act-logs" class="small">ログ確認</button>
+        <button id="act-compare" class="small">比較</button>
+        <button id="act-stats" class="small">統計</button>
+      </div>
+      <div class="section-label">参加者（クリックで比較画面）</div>
+      <ul class="p-list" id="p-list"></ul>
+    </aside>
+    <main class="main">
+      <div id="banner"></div>
+      <div id="view"><p class="muted">左の一覧から参加者を選んでください。</p></div>
+    </main>
+  </div>
+  <div id="modal" class="modal-back hidden"><div class="modal" id="modal-body"></div></div>
+  <script src="{{ url_for('static', filename='chart.js') }}"></script>
+  <script src="{{ url_for('static', filename='charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>
