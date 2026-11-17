@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>実験協力のお願い</title>
+<!-- participant_request.html（2026-11-17）：本実験（理解度推定あり・なし）の参加者向けチラシ。A4 1枚。request.pdf の体裁にならった新規ファイル。
+     条件（理解度の推定・応答の調整）は参加者に知らせないため、チラシには書かない -->
+<style>
+:root{--fg:#1d2430;--mut:#5b6573;--line:#d5dbe2;--card:#f5f7f9;--acc:#1f6f8b;--acc2:#e0f0f5;--num:#e8590c;--green:#2f9e44}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--fg)}
+body{font-family:"Noto Sans CJK JP","Noto Sans JP",sans-serif;font-size:9pt;line-height:1.5}
+.page{width:210mm;height:297mm;padding:10mm 13mm 8mm;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.kicker{font-size:8.6pt;font-weight:700;color:var(--acc);letter-spacing:.04em}
+.kicker span{color:var(--mut);margin:0 6px;font-weight:400}
+h1{font-size:18.5pt;line-height:1.28;margin:2mm 0 2mm;font-weight:800}
+.lead{margin:0 0 2.5mm;font-size:9pt}
+.lead b{color:var(--acc)}
+.facts{display:flex;gap:2.5mm;margin:0 0 1mm}
+.fact{flex:1;border:1px solid var(--line);border-radius:6px;padding:1.2mm 3mm;background:var(--card);line-height:1.35}
+.fact .k{font-size:7.6pt;color:var(--mut);display:block}
+.fact .v{font-weight:700;font-size:9.4pt}
+.step{display:flex;align-items:center;gap:2.5mm;margin:2.8mm 0 1.6mm}
+.step .badge{background:var(--acc);color:#fff;font-weight:700;font-size:8.4pt;padding:.6mm 3mm;border-radius:10px;white-space:nowrap}
+.step h2{font-size:10.5pt;margin:0;font-weight:700}
+.flow{display:flex;align-items:stretch;gap:0;margin:0 0 1mm}
+.fl{flex:1;border:1px solid var(--line);border-radius:6px;padding:1mm 1mm;text-align:center;background:#fff;position:relative;line-height:1.3}
+.fl.q{background:var(--acc2);border-color:#9fcfdf}
+.fl .t{font-weight:700;font-size:8.8pt;display:block}
+.fl .s{font-size:7.4pt;color:var(--mut);display:block;line-height:1.35}
+.arrow{width:4mm;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:9pt}
+.box{border:1px solid var(--line);border-radius:8px;padding:2mm 3.5mm}
+.urlbox{display:flex;gap:4mm;align-items:center}
+.qr{width:26mm;height:26mm;border:1.5px dashed #9aa4b2;border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:7.5pt;text-align:center;flex:none}
+ol.start{margin:1.2mm 0 1mm;padding-left:5mm;font-size:8.8pt;line-height:1.45}
+ol.start li{margin:0 0 .3mm}
+.blank{display:inline-block;border-bottom:1px solid #6b7480;min-width:80mm}
+.small{font-size:8pt;color:var(--mut)}
+.goal{background:#fff8e6;border:1px solid #f0d8a0;border-radius:6px;padding:1.6mm 3.5mm;margin:1.5mm 0 0;line-height:1.45}
+.goal ol{margin:.5mm 0 0;padding-left:5mm}
+.goal li{margin:0}
+.cols{display:flex;gap:5mm}
+.cols>div{flex:1}
+.mock{border:1.2px solid #9aa4b2;border-radius:8px;overflow:hidden;font-size:7.6pt;position:relative;flex:0 0 72mm!important;align-self:flex-start}
+.mock .hd{display:flex;align-items:center;justify-content:space-between;padding:1.5mm 2.5mm;border-bottom:1px solid var(--line);background:var(--card)}
+.mock .hd .tm{font-weight:700}
+.mock .btn{border:1px solid #9aa4b2;border-radius:4px;padding:.2mm 2mm;background:#fff}
+.mock .bd{padding:2mm 2.5mm}
+.bub-u{margin-left:auto;width:70%;background:var(--green);color:#fff;border-radius:8px;padding:1.2mm 2mm;margin-bottom:1.6mm}
+.bub-a{width:88%;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:1.2mm 2mm}
+.mock .ft{display:flex;gap:1.5mm;padding:1.5mm 2.5mm;border-top:1px solid var(--line)}
+.mock .in{flex:1;border:1px solid var(--line);border-radius:4px;padding:.4mm 2mm;color:var(--mut)}
+.mock .send{background:var(--green);color:#fff;border-radius:4px;padding:.4mm 2.5mm}
+.n{display:inline-flex;width:4.2mm;height:4.2mm;border-radius:50%;background:var(--num);color:#fff;font-size:7pt;font-weight:700;align-items:center;justify-content:center;flex:none}
+.mock .n{margin-right:1mm;vertical-align:middle}
+ol.how{list-style:none;padding:0;margin:0}
+ol.how{font-size:8.6pt;line-height:1.45}
+ol.how li{display:flex;gap:2mm;margin:0 0 1.1mm}
+ol.how li div{flex:1}
+.note-bar{background:#e8f2f6;border-radius:6px;padding:1.4mm 3.5mm;margin:2mm 0 0;font-size:8.6pt;line-height:1.45}
+h3{font-size:10pt;margin:0 0 1.2mm}
+ul.dots{margin:0;padding-left:4.5mm;font-size:8.5pt;line-height:1.45}
+ul.dots li{margin:0 0 .5mm}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:2mm;font-size:9pt}
+.foot b{margin-right:2mm}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="kicker">研究へのご協力のお願い<span>｜</span>AI チャットシステムの評価実験</div>
+  <h1>AI に質問しながら、<br>交通分野の研究について学んでみてください</h1>
+  <p class="lead">研究室では、研究論文の内容をもとに質問へ答える <b>AI のチャットシステム</b>を開発しています。この分野を<b>まったく知らない方</b>に使っていただき、説明が分かりやすいかを確かめます。
+  <b>知識のテストではありません。</b>知らないこと・分からないことを、そのまま質問していただくことが一番役に立ちます。</p>
+
+
+  <div class="step"><span class="badge">全体の流れ</span><h2>画面の案内に沿って、上から順に進みます</h2></div>
+  <div class="flow">
+    <div class="fl"><span class="t">はじめに</span><span class="s">流れの説明</span></div><div class="arrow">▶</div>
+    <div class="fl q"><span class="t">質問 1回目</span><span class="s">10分<br>（時間で自動終了）</span></div><div class="arrow">▶</div>
+    <div class="fl"><span class="t">テスト</span><span class="s">9問</span></div><div class="arrow">▶</div>
+    <div class="fl q"><span class="t">質問 2回目</span><span class="s">時間制限なし<br>（自分で終了）</span></div><div class="arrow">▶</div>
+    <div class="fl"><span class="t">テスト</span><span class="s">9問</span></div><div class="arrow">▶</div>
+    <div class="fl"><span class="t">アンケート</span><span class="s">約 5 分</span></div>
+  </div>
+
+  <div class="step"><span class="badge">手順 1</span><h2>実験の URL を開き、チャット名を<span style="color:var(--num)">学生番号</span>に変えてから始める</h2></div>
+  <div class="box urlbox">
+    <!--QR-->
+    <div class="qr" style="border:none"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" width="100%" height="100%" shape-rendering="crispEdges"><rect width="37" height="37" fill="#fff"/><path stroke="#000" d="M2 2.5h7m2 0h1m1 0h1m1 0h1m1 0h1m2 0h2m2 0h2m2 0h7m-33 1h1m5 0h1m4 0h1m1 0h4m5 0h3m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h2m3 0h2m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m1 0h3m2 0h1m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h2m3 0h1m4 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h4m1 0h1m1 0h1m2 0h2m4 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h2m2 0h5m2 0h1m1 0h1m-24 1h1m2 0h1m1 0h2m1 0h1m1 0h2m1 0h2m6 0h1m2 0h2m1 0h1m-28 1h3m1 0h2m3 0h1m2 0h2m2 0h3m1 0h1m4 0h3m4 0h1m-32 1h3m2 0h2m2 0h1m2 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h1m-31 1h2m3 0h2m2 0h3m1 0h1m2 0h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m-33 1h3m1 0h1m1 0h1m1 0h3m3 0h8m1 0h1m1 0h2m2 0h1m1 0h1m-32 1h1m3 0h1m2 0h3m4 0h4m1 0h2m1 0h1m1 0h3m1 0h1m2 0h2m-30 1h1m2 0h5m1 0h1m1 0h1m3 0h1m2 0h1m1 0h4m1 0h1m2 0h1m-32 1h2m1 0h3m2 0h3m3 0h1m1 0h2m1 0h4m3 0h1m4 0h1m-32 1h1m3 0h3m2 0h1m1 0h5m1 0h2m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m-31 1h1m2 0h1m7 0h1m3 0h2m5 0h2m2 0h1m1 0h1m1 0h1m-31 1h1m1 0h1m1 0h4m2 0h1m1 0h1m2 0h2m3 0h1m2 0h1m1 0h1m3 0h1m1 0h1m-33 1h2m2 0h1m2 0h3m4 0h2m1 0h1m1 0h3m4 0h2m3 0h1m-31 1h4m1 0h8m2 0h1m2 0h1m1 0h1m1 0h1m3 0h1m3 0h1m-31 1h4m2 0h1m1 0h3m2 0h1m5 0h1m1 0h1m1 0h3m4 0h2m-33 1h2m3 0h2m2 0h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h2m1 0h4m1 0h1m-32 1h3m1 0h1m8 0h3m1 0h1m2 0h1m2 0h1m1 0h2m1 0h1m-30 1h1m3 0h1m1 0h2m1 0h2m1 0h1m2 0h1m1 0h1m2 0h2m2 0h5m-21 1h1m2 0h3m3 0h1m1 0h3m2 0h1m3 0h2m2 0h1m-33 1h7m3 0h3m1 0h1m1 0h1m1 0h1m5 0h1m1 0h1m1 0h4m-32 1h1m5 0h1m1 0h1m2 0h2m1 0h5m2 0h2m1 0h1m3 0h1m2 0h1m-32 1h1m1 0h3m1 0h1m4 0h1m1 0h1m3 0h1m1 0h4m1 0h6m2 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m3 0h1m4 0h1m1 0h1m2 0h1m1 0h1m-29 1h1m1 0h3m1 0h1m7 0h1m3 0h1m1 0h1m3 0h1m3 0h1m3 0h1m-33 1h1m5 0h1m2 0h2m2 0h2m2 0h2m1 0h3m1 0h3m-27 1h7m1 0h4m3 0h1m4 0h2m2 0h1m1 0h1m1 0h1m2 0h1"/></svg></div>
+    <!--/QR-->
+    <div>
+      <!--URL--><div>URL：<b style="font-size:10pt">https://<PUBLIC_HOST>.trycloudflare.com/</b></div><!--/URL-->
+      <ol class="start">
+        <li>左上の<b>「新規チャット」</b>を押す。</li>
+        <li>左の一覧に出た「チャット P○○○」の横の<b>鉛筆マーク</b>（または名前をダブルクリック）を押し、<b>名前を自分の学生番号に変えて Enter</b>。</li>
+        <li><b>「開始」</b>を押し、「質問のしかた」の説明をよく読んでから<b>「質問を始める」</b>を押す（ここで 1回目の 10分が始まります）。</li>
+      </ol>
+      <div class="small">文章を入力するので<b>パソコン</b>でお願いします。URL を他の人へ転送しないでください。</div>
+    </div>
+  </div>
+  <div class="goal"><b>質問の目標</b>　研究をまったく知らない人に、次の 3 つを<b>自分の言葉で説明できるようになる</b>ことです（細かい数値や式は覚えなくて大丈夫です）。
+    <ol><li>なぜ、交通信号の動かし方を工夫する研究が必要とされているのか（背景と目的）</li>
+      <li>どのような方法で信号の動かし方を決めようとしているのか（方法と考え方）</li>
+      <li>その方法を試してみて、何が分かったのか（結果）</li></ol></div>
+
+  <div class="step"><span class="badge">手順 2</span><h2>チャットで質問する（1回目・2回目）</h2></div>
+  <div class="cols">
+    <div class="mock">
+      <div class="hd"><span>質問（1回目）</span><span class="tm"><span class="n">3</span>残り 7:42</span><span><span class="n">4</span><span class="btn">質問を終了</span></span></div>
+      <div class="bd">
+        <div class="bub-u">（あなたの質問）</div>
+        <div><span class="n">2</span><span class="bub-a" style="display:inline-block;width:80%">（システムの回答）</span></div>
+      </div>
+      <div class="ft"><span class="n">1</span><span class="in">質問を入力してください</span><span class="send">送信</span></div>
+    </div>
+    <div>
+      <ol class="how">
+        <li><span class="n">1</span><div><b>ふだんの言葉で質問を入力して「送信」。</b>Enter で送信、Shift＋Enter で改行。どこから聞いてもかまいません。<br><span class="small">例：「〜とは何ですか？」「なぜ〜するのですか？」「〜するとどうなりましたか？」</span></div></li>
+        <li><span class="n">2</span><div><b>回答を待って読む。</b>10秒〜1分ほどで表示されます。<b>分からない言葉や説明があれば、そのまま聞き返してください。</b></div></li>
+        <li><span class="n">3</span><div><b>1回目は 10 分。</b>残り時間が表示され、時間になると自動でテストに進みます。</div></li>
+        <li><span class="n">4</span><div><b>2回目は時間制限なし。</b>3つの目標のうち、まだ説明できないところを質問し、説明できると思ったら右上の「質問を終了」を押します。</div></li>
+      </ol>
+    </div>
+  </div>
+  <div class="note-bar">テストは各回 9 問です。問題ごとに、<b>正しいと思う選択肢をすべて</b>選んでください（1つ以上）。分からなくても、思ったとおりに選べば大丈夫です。最後のアンケートを提出し、「ご協力ありがとうございました」と表示されたら終了です。</div>
+
+  <div class="cols" style="margin-top:3.5mm">
+    <div>
+      <h3>実験中のお願い</h3>
+      <ul class="dots">
+        <li><b>自分が本当に知りたいこと</b>を、ふだんの言葉で質問してください。質問の上手・下手はありません。</li>
+        <li><b>インターネットやほかの AI は使わず</b>、このシステムだけで調べてください。</li>
+        <li>友人と相談せず、<b>一人で</b>、静かな場所で行ってください。</li>
+        <li>途中でページを閉じないでください（1回目の質問時間は、閉じても進みます）。</li>
+        <li>アンケートは、感じたとおりに答えてください。</li>
+        <li>回答は論文から自動で作られ、誤りを含むことがあります。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>記録とデータの扱い</h3>
+      <ul class="dots">
+        <li>記録するのは、チャット名（学生番号）・質問文・表示された回答・テストとアンケートの回答・操作の時刻です。氏名は記録しません。</li>
+        <li>研究の目的にだけ使い、集計・発表は個人が分からない形で行います。</li>
+        <li>参加は任意です。途中でやめても不利益はありません。テストの結果が評価や成績に使われることはありません。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="foot"><b>問い合わせ</b>担当：＿＿＿＿＿＿＿＿＿＿＿＿　　連絡先：＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</div>
+</div>
+</body>
+</html>

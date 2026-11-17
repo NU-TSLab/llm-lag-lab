@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <!-- templates_v3/admin_timing.html（2026-11-17）：管理者画面「時間の内訳」。app_v3.py が使う -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>時間の内訳</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <style>
+    body { padding: 16px; }
+    table { border-collapse: collapse; font-size: 13px; width: 100%; }
+    th, td { border: 1px solid #d0d7de; padding: 3px 6px; text-align: right; vertical-align: top; white-space: nowrap; }
+    th { background: #f3f5f7; position: sticky; top: 0; }
+    td.l, th.l { text-align: left; }
+    td.q { text-align: left; white-space: normal; min-width: 220px; max-width: 420px; }
+    .muted { color: #667; font-size: 12px; }
+    .bar { display: flex; height: 10px; min-width: 160px; border-radius: 3px; overflow: hidden; background: #eee; }
+    .bar span { display: block; height: 100%; }
+    .k-think { background: #4c78a8; } .k-pause { background: #f58518; } .k-active { background: #54a24b; } .k-wait { background: #b8b8b8; } .k-hidden { background: #e45756; }
+    .legend span { display: inline-block; width: 10px; height: 10px; margin: 0 4px 0 12px; vertical-align: middle; }
+    .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; }
+    .wrap { overflow-x: auto; max-height: 70vh; }
+    h2 { font-size: 16px; margin: 18px 0 6px; }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a href="/admin"><button class="small">← 実験管理に戻る</button></a>
+    <h1 style="font-size:18px;margin:0 8px">時間の内訳（1問ごと）</h1>
+    <label>参加者 <select id="who"><option value="">すべて</option></select></label>
+    <label>段階 <select id="phase"><option value="">すべて</option><option value="chat1">1回目</option><option value="chat2">2回目</option></select></label>
+    <label><input type="checkbox" id="hide-test" checked> 動作確認用・除外中を隠す</label>
+    <a href="/api/admin/timing.csv"><button class="small">CSV をダウンロード</button></a>
+  </div>
+  <ul class="muted">
+    {% for k, label, note in columns %}<li><b>{{ label }}</b>：{{ note }}</li>{% endfor %}
+    <li>「待ちながら入力」= 前の回答を待っているあいだに次の質問を書き始めた（その場合「読む・考える」は 0）。時間の記録は app_v3 以降の参加者だけ（それ以前の質問は生成の待ちだけ）</li>
+  </ul>
+  <div class="legend muted">1問の時間の流れ：<span class="k-think"></span>読む・考える<span class="k-pause"></span>入力中の止まり<span class="k-active"></span>手を動かした入力<span class="k-wait"></span>画面での待ち<span class="k-hidden"></span>別の画面</div>
+
+  <h2>まとめ（参加者・条件 × 段階。合計と中央値、秒）</h2>
+  <div class="wrap"><table id="sum"></table></div>
+  <h2>1問ごと</h2>
+  <div class="wrap"><table id="detail"></table></div>
+
+  <script>
+  (async () => {
+    const res = await fetch("/api/admin/timing");
+    if (res.status === 401) { location.href = "/admin/login"; return; }
+    const data = await res.json();
+    const cols = data.columns;
+    const COND = { with: "推定あり", without: "推定なし" }, PH = { chat1: "1回目", chat2: "2回目" };
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const f = v => v == null ? "—" : Number(v).toFixed(1);
+    const who = [...new Set(data.rows.map(r => r.participant))];
+    who.forEach(w => $("who").append(new Option(w, w)));
+
+    function bar(r) {
+      const parts = [["think", r.think_s], ["pause", r.pause_s], ["active", r.active_type_s], ["wait", r.wait_s ?? r.gen_s], ["hidden", r.hidden_s]];
+      const tot = parts.reduce((a, [, v]) => a + (v || 0), 0) || 1;
+      return `<div class="bar" title="計 ${tot.toFixed(1)} 秒">` + parts.map(([k, v]) => `<span class="k-${k}" style="width:${100 * (v || 0) / tot}%"></span>`).join("") + "</div>";
+    }
+    function render() {
+      const w = $("who").value, ph = $("phase").value, hide = $("hide-test").checked;
+      const rows = data.rows.filter(r => (!w || r.participant === w) && (!ph || r.phase === ph) && !(hide && (r.is_test || r.excluded)));
+      $("detail").innerHTML = "<tr><th class='l'>参加者</th><th>条件</th><th>段階</th><th>番号</th><th class='l'>質問</th>" +
+        cols.map(c => `<th title="${esc(c.note)}">${esc(c.label)}</th>`).join("") +
+        "<th>待ちながら入力</th><th>文字数</th><th>入力回数</th><th>削除</th><th>貼り付け</th><th>推定</th><th class='l'>内訳</th></tr>" +
+        rows.map(r => `<tr><td class="l">${esc(r.participant)}${r.chat_name ? "<br><span class='muted'>" + esc(r.chat_name) + "</span>" : ""}</td>` +
+          `<td>${COND[r.condition] || r.condition}</td><td>${PH[r.phase] || r.phase}</td><td>${r.turn}</td><td class="q">${esc(r.question)}</td>` +
+          cols.map(c => `<td>${f(r[c.key])}</td>`).join("") +
+          `<td>${r.typed_during_wait ? "○" : ""}</td><td>${r.text_len ?? ""}</td><td>${r.inputs ?? ""}</td><td>${r.deletes ?? ""}</td><td>${r.pastes ?? ""}</td>` +
+          `<td>${r.condition === "with" ? esc(r.comprehension || "") : ""}</td><td class="l">${r.recorded ? bar(r) : "<span class='muted'>記録なし</span>"}</td></tr>`).join("");
+      const sum = data.summary.filter(s => (!w || s.who === w || s.who.startsWith("条件")) && (!ph || s.phase === ph));
+      $("sum").innerHTML = "<tr><th class='l'>参加者・条件</th><th>段階</th><th>質問数</th><th>記録あり</th>" +
+        cols.map(c => `<th title="${esc(c.note)}">${esc(c.label)}<br>合計 / 中央値</th>`).join("") + "</tr>" +
+        sum.map(s => `<tr><td class="l">${esc(s.who.replace("without", "推定なし").replace("with", "推定あり"))}</td><td>${PH[s.phase] || s.phase}</td><td>${s.n}</td><td>${s.recorded}</td>` +
+          cols.map(c => `<td>${f(s[c.key + "_sum"])} / ${f(s[c.key + "_median"])}</td>`).join("") + "</tr>").join("");
+    }
+    ["who", "phase", "hide-test"].forEach(id => $(id).addEventListener("change", render));
+    render();
+  })();
+  </script>
+</body>
+</html>
