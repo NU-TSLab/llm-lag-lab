@@ -1,0 +1,31 @@
+@page { size: A4; margin: 14mm 17mm 15mm; @bottom-right { content: counter(page) " / " counter(pages); color: #527079; font-size: 9pt; } }
+* { box-sizing: border-box; }
+body { margin: 0; color: #142832; font: 10pt/1.52 "Noto Sans CJK JP", "IPAexGothic", sans-serif; }
+section.page + section.page { break-before: page; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 23pt; line-height: 1.26; letter-spacing: .015em; margin-bottom: 3mm; }
+h2 { font-size: 15pt; color: #134d54; margin: 2.5mm 0 2mm; border-bottom: .45mm solid #2e7778; padding-bottom: 1mm; }
+h3 { font-size: 11pt; margin: 0 0 1mm; }
+.kicker { color: #226b6d; font-weight: bold; font-size: 9.3pt; letter-spacing: .06em; margin-bottom: 1.4mm; }
+.meta { margin: 1.5mm 0 3mm; font-size: 10pt; }
+.box { padding: 2.7mm 3.3mm; background: #eef5f4; border: .25mm solid #cbdedb; margin: 2mm 0 3mm; }
+.box p + p { margin-top: 1mm; }
+.q { break-inside: avoid; margin: 0 0 3mm; }
+.q p { margin-bottom: 1.3mm; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4mm; row-gap: .6mm; margin: 0 0 1.3mm; }
+.opts div { padding-left: 4.4mm; text-indent: -4.4mm; }
+.pick { font-size: 9pt; color: #3c5259; }
+.lines { margin-top: -.6mm; }
+.lines div { height: 6.5mm; border-bottom: .25mm solid #a5b5b9; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 2mm; }
+th, td { border: .25mm solid #a8bbbb; padding: .9mm 1.7mm; vertical-align: top; }
+th { background: #eaf4f3; text-align: left; }
+table.data td:not(:first-child), table.data th:not(:first-child) { text-align: center; }
+.small { font-size: 8.8pt; color: #38555f; }
+.rubric td:first-child { width: 12mm; text-align: center; font-weight: bold; }
+.rubric td:nth-child(2) { width: 67mm; }
+.rubric tr { break-inside: avoid; }
+.grade { break-inside: avoid; margin: 0 0 3mm; }
+.grade p { margin: 0 0 .6mm; }
+.grade ul { margin: .5mm 0 0; padding-left: 6mm; }
+.grade li { margin-bottom: .4mm; }
