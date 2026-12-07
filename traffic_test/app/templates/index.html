@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=version) }}">
+</head>
+<body>
+  <!-- 信号制御テスト（traffic_test/app）。画面はすべて static/app.js が組み立てる -->
+  <div id="app" data-title="{{ title }}" data-start-controls="{{ start_controls }}"></div>
+  <div id="coach-back" class="coach-back hidden"></div>
+  <div id="coach" class="coach hidden" role="dialog" aria-live="polite"></div>
+  <div id="modal-back" class="modal-back hidden"><div class="modal" id="modal" role="dialog"></div></div>
+  <script src="{{ url_for('static', filename='app.js', v=version) }}"></script>
+</body>
+</html>
