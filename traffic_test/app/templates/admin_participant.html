@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ p.pid }}｜管理者画面</title>
+  <style>
+    body { font-family: "Noto Sans JP", Meiryo, sans-serif; margin: 24px; color: #1f2933; font-size: 14px; max-width: 1100px; }
+    table { border-collapse: collapse; margin: 8px 0 24px; width: 100%; }
+    th, td { border: 1px solid #d9e2ec; padding: 4px 8px; text-align: left; vertical-align: top; }
+    th { background: #f4f6f8; }
+    .msg { white-space: pre-wrap; }
+    .user { background: #e6f0fb; }
+    .meta { color: #52606d; font-size: 12px; }
+    .ok { color: #1a7f37; font-weight: bold; } .ng { color: #b42318; font-weight: bold; }
+    .err { color: #b42318; }
+  </style>
+</head>
+<body>
+  <p><a href="/admin">← 一覧</a></p>
+  <h1>{{ p.pid }}（{{ conditions[p.condition] }}）</h1>
+  <p>画面：{{ p.stage }}　開始 {{ (p.created_at or '')[:19] }}　本番開始 {{ (p.demo_done_at or '')[:19] }}　問題終了 {{ (p.test_end_at or '')[:19] }}　アンケート終了 {{ (p.survey_done_at or '')[:19] }}</p>
+
+  {% if pres %}
+  <h2>出題と回答（{{ pres|length }} 回。連続正解フェーズの終了：{{ p.streak_end_reason or 'まだ' }}）</h2>
+  <table>
+    <tr><th>順</th><th>段階</th><th>問題</th><th>何回目</th><th>選択肢の並び（元の番号）</th><th>回答（画面の番号 → 元の番号）</th><th>正答（元の番号）</th><th>正誤</th><th>連続正解</th><th>時間（秒）</th><th>質問数</th></tr>
+    {% for r in pres %}
+    <tr><td>{{ r.seq }}</td><td>{{ '連続正解' if r.phase == 'streak' else '事後' }}{{ '' if r.dialogue_enabled else '（対話なし）' }}</td><td>{{ r.question_id }}</td>
+      <td>{{ r.presentation_index }}{{ '（再出題）' if r.is_repeat }}</td>
+      <td>{% if r.option_order %}{% for i in r.option_order|fromjson %}{{ i + 1 }} {% endfor %}{% endif %}</td>
+      <td class="msg">{% if r.answer is none %}（回答前）{% elif r.type == 'choice' %}{{ r.answer }} → {{ r.answer_original }}. {{ r.answer_text }}{% else %}{{ r.answer }}{% endif %}</td>
+      <td>{{ r.correct_original if r.type == 'choice' else '（記述：採点は手作業）' }}</td>
+      <td>{% if r.is_correct is none %}{% elif r.is_correct %}<span class="ok">正</span>{% else %}<span class="ng">誤</span>{% endif %}</td>
+      <td>{{ r.streak_after if r.streak_after is not none else '' }}</td>
+      <td>{{ r.elapsed_sec|round(1) if r.elapsed_sec else '' }}</td><td>{{ r.n_user_messages if r.n_user_messages is not none else '' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <h2>回答（10 問の形式）</h2>
+  <table>
+    <tr><th>問題</th><th>回答</th><th>正答</th><th>時間（秒）</th><th>質問数</th></tr>
+    {% for q in questions %}{% set a = ans.get(q.id) %}
+    <tr><td>{{ q.id }}</td>
+      <td class="msg">{% if a %}{% if q.type == 'choice' %}{{ a.answer }}. {{ q.options[a.answer|int - 1] }}{% else %}{{ a.answer }}{% endif %}{% endif %}</td>
+      <td>{% if q.type == 'choice' %}{{ key[q.id].correct }}{% if a %}　{% if a.answer == key[q.id].correct|string %}<span class="ok">正</span>{% else %}<span class="ng">誤</span>{% endif %}{% endif %}{% else %}（記述：採点は手作業）{% endif %}</td>
+      <td>{{ a.elapsed_sec|round(1) if a and a.elapsed_sec else '' }}</td><td>{{ a.n_user_messages if a else '' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h2>対話</h2>
+  <table>
+    <tr><th>問題</th><th>発話</th><th>推定・検索</th></tr>
+    {% for m in msgs %}
+    <tr class="{{ 'user' if m.role == 'user' else '' }}"><td>{{ m.question_id }}{% if m.presentation_index %}（{{ m.presentation_index }} 回目）{% endif %}<br><span class="meta">{{ m.created_at[11:19] }}</span></td>
+      <td class="msg">{{ '質問：' if m.role == 'user' else '応答：' }}{{ m.content }}{% if m.error %}<div class="err">エラー：{{ m.error }}</div>{% endif %}</td>
+      <td class="meta">{% if m.role == 'user' %}理解度 {{ m.level }}（応答に使った段階：{{ m.used_level or 'なし' }}）<br>{{ m.est_summary }}<br>{{ m.ret_summary }}{% else %}{{ m.latency_ms }} ms{% endif %}</td></tr>
+    {% else %}<tr><td colspan="3">なし</td></tr>{% endfor %}
+  </table>
+
+  <h2>アンケート</h2>
+  <table>
+    <tr><th>項目</th><th>種類</th><th>回答</th></tr>
+    {% for it, v in survey %}<tr><td>{{ it.id }} {{ it.text }}</td><td>{{ it.role }}{{ '（逆転）' if it.reverse }}</td><td class="msg">{{ v if v is not none else '' }}</td></tr>{% endfor %}
+  </table>
+
+  <h2>操作の記録</h2>
+  <table>
+    <tr><th>時刻</th><th>種類</th><th>問題</th><th>内容</th></tr>
+    {% for e in events %}<tr><td>{{ e.created_at[11:23] }}</td><td>{{ e.type }}</td><td>{{ e.question_id or '' }}</td><td class="msg">{{ e.detail or '' }}</td></tr>{% endfor %}
+  </table>
+</body>
+</html>
