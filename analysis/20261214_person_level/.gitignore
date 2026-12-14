@@ -1,0 +1,5 @@
+cache/
+private/
+kit/audio/
+test_dummy/
+__pycache__/
