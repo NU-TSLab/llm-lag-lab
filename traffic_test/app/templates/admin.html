@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理者画面｜信号制御テスト</title>
+  <style>
+    body { font-family: "Noto Sans JP", Meiryo, sans-serif; margin: 24px; color: #1f2933; font-size: 14px; }
+    table { border-collapse: collapse; margin: 8px 0 24px; }
+    th, td { border: 1px solid #d9e2ec; padding: 4px 8px; text-align: left; }
+    th { background: #f4f6f8; }
+    .warn { color: #b42318; font-weight: bold; }
+    form { display: inline; }
+    .box { background: #f7f9fb; border: 1px solid #d9e2ec; padding: 10px 14px; border-radius: 8px; margin: 8px 0 20px; }
+    .table-wrap { overflow-x: auto; }
+    summary { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>管理者画面（信号制御テスト）</h1>
+  <p>サーバー {{ version }}
+    {% if fake.llm or fake.models %}<span class="warn">　動作確認モード（LLM {{ '偽' if fake.llm else '本物' }}・モデル {{ '偽' if fake.models else '本物' }}）。本番には使わないこと</span>{% endif %}</p>
+
+  <h2>条件別の集計</h2>
+  <p>{% if fmt == 'fixed' %}10 問固定の形式（2026-12-24 から。選択式 {{ streak.max_presentations }} 問で終了・再出題なし・{{ n_items }} 問から出題{% if streak.exclude_items %}（{{ streak.exclude_items|join('・') }} は出さない）{% endif %}・上限 {{ streak.max_minutes }} 分）{% else %}5 問連続正解の形式（{{ streak.length }} 問連続で終了・再出題の間隔 {{ streak.min_gap }} 問・1 問 {{ streak.max_repeats }} 回まで・上限 {{ streak.max_presentations }} 問／{{ streak.max_minutes }} 分）{% endif %}で、
+    問題を最後まで解いた参加者が対象です。2026-12-08〜12-23 の 5 問連続正解の形式の参加者も同じ表に入ります（形式は参加者の詳細で確認）。2026-12-07 までの 10 問の形式の参加者は含みません（CSV の answers に残っています）。</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>条件</th><th>登録</th><th>問題終了</th><th>アンケート終了</th><th>終了理由（連続正解 / 問題数 / 時間 / 候補なし）</th>
+      <th>連続正解フェーズの平均出題数</th><th>平均再出題数</th><th>初回の正答率</th>
+      <th>推定件数（低 / 中 / 高）</th><th>平均応答時間（秒）</th><th>応答エラー数</th></tr>
+    {% for g in groups %}
+    <tr><td>{{ conditions[g.condition] }}</td><td>{{ g.registered }}</td><td>{{ g.completed }}</td><td>{{ g.survey_done }}</td>
+      <td>{{ g.end_streak_reached }} / {{ g.end_max_presentations }} / {{ g.end_max_minutes }} / {{ g.end_no_candidates }}</td>
+      <td>{{ '%.1f'|format(g.mean_streak_presentations) if g.mean_streak_presentations is not none else '—' }}</td>
+      <td>{{ '%.1f'|format(g.mean_repeats) if g.mean_repeats is not none else '—' }}</td>
+      <td>{{ '%.1f%%'|format(100 * g.first_try_accuracy) if g.first_try_accuracy is not none else '—' }}</td>
+      <td>{{ g.low }} / {{ g.medium }} / {{ g.high }}</td>
+      <td>{{ '%.2f'|format(g.mean_latency_ms / 1000) if g.mean_latency_ms is not none else '—' }}</td><td>{{ g.errors }}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+  <details>
+    <summary>問題別の正答率・回答時間・質問数（初回の出題。再出題は別の列）</summary>
+    <div class="table-wrap">
+    <table>
+      <tr><th>条件</th><th>問題</th><th>初回の出題数</th><th>初回の正答率</th><th>再出題数</th><th>再出題の正答率</th><th>平均回答時間（秒）</th><th>平均質問数</th></tr>
+      {% for r in question_stats %}
+      <tr><td>{{ conditions[r.condition] }}</td><td>{{ r.question }}</td><td>{{ r.n }}</td>
+        <td>{{ '%.1f%% (%s/%s)'|format(100 * r.correct / r.n, r.correct, r.n) if r.correct is not none and r.n else '—' }}</td>
+        <td>{{ r.n_repeat }}</td>
+        <td>{{ '%.1f%% (%s/%s)'|format(100 * r.correct_repeat / r.n_repeat, r.correct_repeat, r.n_repeat) if r.correct_repeat is not none and r.n_repeat else '—' }}</td>
+        <td>{{ '%.1f'|format(r.mean_time) if r.mean_time is not none else '—' }}</td>
+        <td>{{ '%.2f'|format(r.mean_messages) if r.mean_messages is not none else '—' }}</td></tr>
+      {% endfor %}
+    </table>
+    </div>
+  </details>
+
+  <h2>参加者</h2>
+  <form method="get" action="{{ url_for('admin') }}">
+    <label>条件 <select name="condition">
+      <option value="">すべて</option>
+      {% for k, v in conditions.items() %}<option value="{{ k }}"{% if k == selected %} selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select></label>
+    <button>絞り込む</button>
+  </form>
+  <div class="table-wrap">
+  <table>
+    <tr><th>被験者 ID</th><th>条件</th><th>画面</th><th>問題</th><th>開始</th><th>本番開始</th><th>連続正解フェーズの終了（理由）</th><th>問題終了</th><th>アンケート終了</th>
+      <th>回答数</th><th>連続正解フェーズの正解 / 出題（再出題）</th><th>質問数</th></tr>
+    {% for p in participants %}
+    <tr>
+      <td><a href="/admin/p/{{ p.pid }}">{{ p.pid }}</a></td>
+      <td>{{ conditions[p.condition] }}</td><td>{{ p.stage }}</td><td>{{ p.progress }}</td>
+      <td>{{ (p.created_at or '')[:19] }}</td><td>{{ (p.demo_done_at or '')[:19] }}</td>
+      <td>{{ (p.streak_end_at or '')[:19] }}{% if p.streak_end_reason %}（{{ p.streak_end_reason }}）{% endif %}</td><td>{{ (p.test_end_at or '')[:19] }}</td>
+      <td>{{ (p.survey_done_at or '')[:19] }}</td><td>{{ p.n_answers }}</td>
+      <td>{% if p.n_streak is not none %}{{ p.n_correct }} / {{ p.n_streak }}（{{ p.n_repeat }}）{% else %}{{ p.n_correct }} / 8（10 問の形式）{% endif %}</td><td>{{ p.n_messages }}</td>
+    </tr>
+    {% else %}<tr><td colspan="12">まだいません</td></tr>{% endfor %}
+  </table>
+  </div>
+
+  <h2>条件の確認・変更</h2>
+  <div class="box">
+    新しい ID は開始画面の左ボタンで推定なし、右ボタンで推定ありになります。
+    説明・デモの段階では、ここで条件を登録すると現在の条件を変更できます。
+    <form method="post" action="/admin/plan" style="display:block;margin-top:8px">
+      被験者 ID <input name="pid" required>
+      <select name="condition">{% for k, v in conditions.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}<option value="delete">（登録を消す）</option></select>
+      <button>登録</button>
+    </form>
+  </div>
+  <table>
+    <tr><th>被験者 ID</th><th>条件</th><th>登録</th></tr>
+    {% for r in plan %}<tr><td>{{ r.pid }}</td><td>{{ conditions[r.condition] }}</td><td>{{ r.created_at[:19] }}</td></tr>
+    {% else %}<tr><td colspan="3">登録なし</td></tr>{% endfor %}
+  </table>
+
+  <h2>CSV の書き出し</h2>
+  <p><a href="{{ url_for('admin_export_all') }}">全データを一括ダウンロード（ZIP）</a></p>
+  <ul>
+    <li><a href="/admin/export/participants.csv">参加者</a></li>
+    <li><a href="/admin/export/presentations.csv">出題と回答（5 問連続正解の形式。1 回の出題ごと。選択肢の並び・正誤・再出題かどうかつき）</a></li>
+    <li><a href="/admin/export/answers.csv">回答（2026-12-07 までの 10 問の形式。選択式は正誤つき）</a></li>
+    <li><a href="/admin/export/messages.csv">対話（推定した理解度・検索の結果つき）</a></li>
+    <li><a href="/admin/export/survey.csv">アンケート（項目の種類 target / dummy / background つき）</a></li>
+    <li><a href="/admin/export/events.csv">操作の記録</a></li>
+    <li><a href="/admin/export/condition_summary.csv">条件別の集計</a></li>
+    <li><a href="/admin/export/question_summary.csv">条件・問題別の集計</a></li>
+  </ul>
+</body>
+</html>
