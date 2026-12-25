@@ -36,3 +36,66 @@ used_chunks/
 
 *.png
 RAGChecker/
+
+# ===== 環境変数・秘密情報 =====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+trail.py
+
+# ===== DB・データ（個人情報を含みうる）=====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.dump
+*.csv
+*.tsv
+*.jsonl
+*.json
+!package.json
+*.xlsx
+*.xls
+*.parquet
+*.joblib
+*.nbc
+*.nbi
+*.part
+**/human_check/
+
+# ===== 音声・画像・文書 =====
+*.wav
+*.mp3
+*.m4a
+*.flac
+*.mp4
+*.jpg
+*.jpeg
+*.svg
+*.pdf
+*.pptx
+*.docx
+*.zip
+*.tar.gz
+
+# ===== 依存ライブラリ・モデル・キャッシュ =====
+.venv/
+venv/
+*_env/
+.models/
+weights/
+python_deps/
+vendor/
+pylib/
+site-packages/
+.cache/
+cache/
+*.safetensors
+*.so
+
+# ===== バックアップ・一時ファイル =====
+backup_*/
+local_transfer_*/
